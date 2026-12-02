@@ -217,7 +217,7 @@ export default function ReclamationNewPage() {
                 <Lightbulb size={20} /> Suggestion de l'IA
               </h2>
               <p className="sub-text">
-                Analyse : <strong>{analysis.source === 'gemini' ? 'Gemini (IA)' : 'mots-clés'}</strong>
+                Analyse : <strong>{analysis.source === 'modele' ? 'modèle IA entraîné' : 'mots-clés'}</strong>
                 {' · '}Confiance : <strong>{pourcent(analysis.scoreConfiance)} %</strong>
                 {analysis.typePanneProbable && <> · Cause probable : <strong>{analysis.typePanneProbable}</strong></>}
               </p>

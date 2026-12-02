@@ -69,8 +69,8 @@ public class SecurityConfig {
                     .requestMatchers(HttpMethod.GET, "/api/interventions").hasAnyRole("ADMINISTRATEUR", "TECHNICIEN")
 
 
-                // IA : analyse = tout utilisateur connecté ; recommandation de remplacement = administrateur
-                .requestMatchers("/api/ai/recommend-replacement").hasRole("ADMINISTRATEUR")
+                // IA : analyse et chat = tout utilisateur connecté ; modèle et ré-entraînement = administrateur
+                .requestMatchers("/api/ai/recommend-replacement", "/api/ai/modele", "/api/ai/entrainer").hasRole("ADMINISTRATEUR")
                 // Application Android : chaque action vérifie le rôle dans MobileController
                 .requestMatchers("/api/mobile/**", "/api/ia/**").authenticated()
                 // Notifications : tout utilisateur connecté (chacun ne voit que les siennes) -> anyRequest()

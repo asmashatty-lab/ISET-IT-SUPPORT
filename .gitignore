@@ -12,6 +12,12 @@ backend/uploads/
 .vscode/
 *.log
 
+# Service IA Python (environnement et modèles générés)
+ai-service/.venv/
+ai-service/__pycache__/
+ai-service/modeles/
+ai-service/data/reclamations_apprises.csv
+
 # Système
 .DS_Store
 Thumbs.db

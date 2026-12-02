@@ -1,5 +1,6 @@
 package com.isetcare.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.isetcare.dto.AiDtos.*;
 import com.isetcare.model.Equipement;
 import com.isetcare.repository.EquipementRepository;
@@ -11,7 +12,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Endpoints IA appelés par le site (src/api/ai.ts) et par l'application Android.
- * Le navigateur et le téléphone ne contactent jamais Gemini directement.
+ * Le backend relaie les appels au service Python (dossier ai-service/) ; le navigateur
+ * et le téléphone ne contactent jamais le modèle directement.
  */
 @RestController
 public class IaController {
@@ -37,10 +39,31 @@ public class IaController {
 
     /** Site web : assistant de discussion (tout utilisateur connecté). */
     @PostMapping("/api/ai/chat")
-    public ChatReply chat(@RequestBody ChatRequest req) {
-        if (req == null || req.messages() == null || req.messages().isEmpty())
+    public JsonNode chat(@RequestBody java.util.Map<String, String> req) {
+        String message = req == null ? null : req.get("message");
+        if (message == null || message.isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Message vide.");
-        return ia.discuter(req.messages());
+        return ia.chat(message.length() > 500 ? message.substring(0, 500) : message);
+    }
+
+    /** Site web (administrateur) : informations sur le modèle entraîné. */
+    @GetMapping("/api/ai/modele")
+    public JsonNode modele() {
+        try {
+            return ia.infosModele();
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        }
+    }
+
+    /** Site web (administrateur) : ré-entraînement avec les réclamations de la base. */
+    @PostMapping("/api/ai/entrainer")
+    public JsonNode entrainer() {
+        try {
+            return ia.entrainer();
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        }
     }
 
     /** Site web (administrateur) : réparer / surveiller / remplacer. */
